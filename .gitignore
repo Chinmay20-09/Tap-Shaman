@@ -1,0 +1,26 @@
+# 1. Python Environment & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# 2. Secret Keys & Configurations
+.env
+secrets.toml
+credentials.json
+
+# 3. Large Data Files
+data/raw/*.csv
+data/raw/*.nc
+data/raw/*.tif
+data/processed/*.csv
+data/processed/*.h5
+
+# 4. OS Hidden Files
+.DS_Store
+Thumbs.db
+
+# 5. Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
