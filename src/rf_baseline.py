@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import joblib
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error, r2_score
@@ -37,6 +38,9 @@ def train_baseline_model():
     # 5. Train the Random Forest
     rf_model = RandomForestRegressor(n_estimators=100, max_depth=10, random_state=42, n_jobs=-1)
     rf_model.fit(X_train, y_train)
+
+    os.makedirs(os.path.join('data', 'processed'), exist_ok=True)
+    joblib.dump(rf_model, os.path.join('data', 'processed', 'rf_model.joblib'))
 
     # 6. Evaluate the Model
     predictions = rf_model.predict(X_test)

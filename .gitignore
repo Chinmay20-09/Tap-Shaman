@@ -24,3 +24,6 @@ Thumbs.db
 
 # 5. Jupyter Notebook Checkpoints
 .ipynb_checkpoints/
+
+data/**/*.csv
+data/**/*.joblib
