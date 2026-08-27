@@ -1,6 +1,5 @@
-import ee
+import ee # pyright: ignore[reportMissingImports]
 import time
-
 def extract_mumbai_data(project_id):
     # 1. Initialize GEE
     print(f"Initializing Earth Engine for project: {project_id}")

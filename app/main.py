@@ -4,6 +4,14 @@ import numpy as np
 import pydeck as pdk
 import joblib
 import os
+import sys
+
+# Add project root to path so we can import physics engine
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from src.physics.state import CityState
+from src.physics.equations.surface_albedo import calculate_surface_albedo
+from src.physics.equations.evapotranspiration import calculate_latent_heat
 
 # 1. Page Configuration & Custom CSS
 st.set_page_config(page_title="Daemon Core | Tap-Shaman", layout="wide", initial_sidebar_state="expanded")
@@ -46,16 +54,11 @@ if mode == "Manual Sandbox":
     
     # ML Prediction Logic
     if model_loaded:
-        # Convert slider % into the data scale the model expects (just a prototype approximation)
         simulated_ndvi = green_cover / 100.0
         simulated_ndbi = 1.0 - (cool_roofs / 100.0)
-        
-        # Predict the base temperature vs simulated temperature
-        base_temp = rf_model.predict([[0.1, 0.8]])[0] 
+        base_temp = rf_model.predict([[0.1, 0.8]])[0]
         new_temp = rf_model.predict([[simulated_ndvi, simulated_ndbi]])[0]
-        
         temp_drop = base_temp - new_temp
-        # Prevent negative drops if sliders go backwards
         if temp_drop < 0: temp_drop = 0.0
     else:
         st.sidebar.warning("⚠️ ML Model not found. Using estimated math.")
@@ -68,6 +71,51 @@ else:
         st.sidebar.success("Optimal Strategy Found!")
         green_cover, cool_roofs = 45, 60
         temp_drop = 2.15
+
+# --- Physics Engine Integration ---
+def build_physics_state(green_cover_pct: float, cool_roofs_pct: float) -> CityState:
+    """Map slider values to a realistic CityState for Mumbai."""
+    lai = 0.05 + (green_cover_pct / 100.0) * 3.95
+    degradation = 0.9 - (cool_roofs_pct / 100.0) * 0.85
+    svf = 0.6 + (green_cover_pct / 100.0) * 0.2 + (cool_roofs_pct / 100.0) * 0.1
+
+    return CityState(
+        solar_radiation=np.array([950.0]),
+        degradation_factor=np.array([degradation]),
+        lst_k=np.array([318.15]),
+        lai=np.array([lai]),
+        delta=np.array([0.25]),
+        net_radiation=np.array([650.0]),
+        ground_heat_flux=np.array([250.0]),
+        vpd=np.array([3.5]),
+        aerodynamic_resistance=np.array([50.0]),
+        svf=np.array([svf]),
+    )
+
+# Run baseline (no interventions) physics
+baseline_state = build_physics_state(0, 0)
+baseline_state = calculate_surface_albedo(baseline_state)
+baseline_state = calculate_latent_heat(baseline_state)
+
+# Run intervention physics
+intervention_state = build_physics_state(green_cover, cool_roofs)
+intervention_state = calculate_surface_albedo(intervention_state)
+intervention_state = calculate_latent_heat(intervention_state)
+
+# Compute physics-based temperature proxy
+def _scalar(val):
+    """Extract a single float from an array or scalar."""
+    return float(val[0]) if hasattr(val, '__getitem__') else float(val)
+
+base_cooling = _scalar(baseline_state.absorbed_shortwave) - _scalar(baseline_state.latent_heat_flux)
+new_cooling = _scalar(intervention_state.absorbed_shortwave) - _scalar(intervention_state.latent_heat_flux)
+physics_temp_drop = max(0.0, (base_cooling - new_cooling) / 100.0)
+
+# Blend ML and physics predictions (50/50) if both available
+if model_loaded:
+    combined_temp_drop = (temp_drop + physics_temp_drop) / 2.0
+else:
+    combined_temp_drop = physics_temp_drop
 
 # 4. Main Dashboard Area (3D Map & Metrics)
 col1, col2 = st.columns([2, 1])
@@ -107,11 +155,41 @@ with col1:
 
 with col2:
     st.subheader("Impact Metrics")
-    st.metric(label="Expected Temp Reduction", value=f"-{temp_drop:.2f} °C", delta="Cooling Achieved")
+    st.metric(label="Expected Temp Reduction", value=f"-{combined_temp_drop:.2f} °C", delta="Cooling Achieved")
     
-    grids_saved = int(temp_drop * 18)
+    grids_saved = int(combined_temp_drop * 18)
     cost = 4.2 * (green_cover/100 + cool_roofs/100)
     
     st.metric(label="High-Risk Grids Mitigated", value=f"{grids_saved} Zones")
-    if temp_drop > 0:
+    if combined_temp_drop > 0:
         st.metric(label="Estimated Implementation Cost", value=f"₹ {cost:.2f} Cr", delta="-12% vs Traditional", delta_color="inverse")
+
+    # --- Physics Engine Details ---
+    st.divider()
+    st.subheader("🔬 Physics Engine Readout")
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.metric(
+            label="Effective Albedo",
+            value=f"{float(intervention_state.effective_albedo[0]):.3f}",
+            delta=f"from {float(baseline_state.effective_albedo[0]):.3f}",
+        )
+        st.metric(
+            label="Absorbed Shortwave",
+            value=f"{float(intervention_state.absorbed_shortwave[0]):.0f} W/m²",
+            delta=f"from {float(baseline_state.absorbed_shortwave[0]):.0f} W/m²",
+            delta_color="inverse",
+        )
+    with col_b:
+        st.metric(
+            label="Latent Heat Flux",
+            value=f"{_scalar(intervention_state.latent_heat_flux):.1f} W/m²",
+            delta=f"from {_scalar(baseline_state.latent_heat_flux):.1f} W/m²",
+        )
+        st.metric(
+            label="Surface Resistance",
+            value=f"{_scalar(intervention_state.surface_resistance):.0f} s/m",
+            delta=f"from {_scalar(baseline_state.surface_resistance):.0f} s/m",
+            delta_color="inverse",
+        )
+    st.caption(f"Physics proxy temp drop: {physics_temp_drop:.2f} °C | ML temp drop: {temp_drop:.2f} °C | Combined: {combined_temp_drop:.2f} °C")
