@@ -194,11 +194,13 @@ The physics engine expects these value ranges:
 FILE REFERENCE
 ================================================================================
 
-  src/data/contract.py     — GridData, CityData, GridResult, CityResult
-  src/data/provider.py     — DataProvider ABC (implement this)
+  src/data/contract.py      — GridData, CityData, GridResult, CityResult
+  src/data/provider.py      — DataProvider ABC (implement this)
   src/data/mock_provider.py — Example implementation with synthetic data
-  src/physics_engine.py    — PhysicsEngine (consumes your data)
-  src/physics/state.py     — CityState (internal physics state)
-  src/physics/registry.py  — Equation registry (auto-discovers equations)
+  src/physics_engine.py     — PhysicsEngine (consumes your data)
+  src/physics/state.py      — CityState (internal physics state)
+  src/physics/registry.py   — Equation registry (auto-discovers equations)
+  src/backend.py            — HTTP API server (FastAPI) — wraps PhysicsEngine
+  FRONTEND_API.md           — API docs for frontend team
 
 ================================================================================
