@@ -59,11 +59,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Tap-Shaman Physics Engine API",
     description=(
-        "REST API for the Tap-Shaman urban heat physics engine. "
+        "REST API for the Tap-Shaman urban heat mitigation physics engine. "
         "Supply city grid data and get back heat scores, albedo, "
-        "latent heat flux, and hotspot classifications."
+        "latent heat flux, hotspot classifications, and mitigation recommendations "
+        "including temperature reduction from cool surfaces, evapotranspiration "
+        "cooling, canopy/tree count estimates, sky view factor analysis, "
+        "and fractional vegetation cover."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -93,6 +96,12 @@ def _grid_result_to_dict(r: GridResult) -> dict[str, Any]:
         "absorbed_radiation": r.absorbed_radiation,
         "latent_heat_flux": r.latent_heat_flux,
         "hotspot": r.hotspot,
+        "delta_t_albedo": r.delta_t_albedo,
+        "delta_t_et": r.delta_t_et,
+        "canopy_area": r.canopy_area,
+        "tree_count": r.tree_count,
+        "svf_computed": r.svf_computed,
+        "fractional_vegetation": r.fractional_vegetation,
     }
 
 
@@ -138,6 +147,17 @@ def _grid_data_from_dict(d: dict[str, Any]) -> GridData:
         albedo=d.get("albedo", 0.2),
         distance_to_water=d.get("distance_to_water", 1000),
         degradation_factor=d.get("degradation_factor", 0.5),
+        target_albedo=d.get("target_albedo", 0.7),
+        cloud_fraction=d.get("cloud_fraction", 0.0),
+        mixing_layer_height=d.get("mixing_layer_height", 1000.0),
+        exposure_timeframe=d.get("exposure_timeframe", 3600.0),
+        target_temp_reduction=d.get("target_temp_reduction", 2.0),
+        cooling_coefficient=d.get("cooling_coefficient", 0.20),
+        crown_radius=d.get("crown_radius", 5.0),
+        nir_band=d.get("nir_band", 0.5),
+        red_band=d.get("red_band", 0.1),
+        ndvi_min=d.get("ndvi_min", -0.2),
+        ndvi_max=d.get("ndvi_max", 0.8),
     )
 
 
@@ -235,6 +255,21 @@ def run_custom_grid(city: str, grid: dict[str, Any]) -> dict[str, Any]:
         vpd=np.array([grid_data.vpd]),
         aerodynamic_resistance=np.array([grid_data.aerodynamic_resistance]),
         svf=np.array([grid_data.sky_view_factor]),
+        albedo=np.array([grid_data.albedo]),
+        target_albedo=np.array([grid_data.target_albedo]),
+        cloud_fraction=np.array([grid_data.cloud_fraction]),
+        mixing_layer_height=np.array([grid_data.mixing_layer_height]),
+        exposure_timeframe=np.array([grid_data.exposure_timeframe]),
+        target_temp_reduction=np.array([grid_data.target_temp_reduction]),
+        cooling_coefficient=np.array([grid_data.cooling_coefficient]),
+        crown_radius=np.array([grid_data.crown_radius]),
+        area_m2=np.array([grid_data.area_m2]),
+        building_elevation_angles=[],
+        azimuthal_segments=[],
+        nir_band=np.array([grid_data.nir_band]),
+        red_band=np.array([grid_data.red_band]),
+        ndvi_min=np.array([grid_data.ndvi_min]),
+        ndvi_max=np.array([grid_data.ndvi_max]),
     )
     state = run_equations(state)
 
@@ -246,6 +281,13 @@ def run_custom_grid(city: str, grid: dict[str, Any]) -> dict[str, Any]:
     heat_score = max(0.0, min(1.0, (temp - 300.0) / 25.0))
     hotspot = temp > 315.0 or heat_score > 0.6
 
+    delta_t_albedo = float(state.delta_t_albedo[0]) if hasattr(state.delta_t_albedo, '__getitem__') else float(state.delta_t_albedo)
+    delta_t_et = float(state.delta_t_et[0]) if hasattr(state.delta_t_et, '__getitem__') else float(state.delta_t_et)
+    canopy_area = float(state.canopy_area[0]) if hasattr(state.canopy_area, '__getitem__') else float(state.canopy_area)
+    tree_count = int(state.tree_count[0]) if hasattr(state.tree_count, '__getitem__') else int(state.tree_count)
+    svf_computed = float(state.svf_computed[0]) if hasattr(state.svf_computed, '__getitem__') else float(state.svf_computed)
+    frac_veg = float(state.fractional_vegetation[0]) if hasattr(state.fractional_vegetation, '__getitem__') else float(state.fractional_vegetation)
+
     return {
         "grid_id": grid_data.grid_id,
         "latitude": grid_data.latitude,
@@ -256,6 +298,12 @@ def run_custom_grid(city: str, grid: dict[str, Any]) -> dict[str, Any]:
         "absorbed_radiation": round(absorbed, 2),
         "latent_heat_flux": round(latent, 2),
         "hotspot": hotspot,
+        "delta_t_albedo": round(delta_t_albedo, 4),
+        "delta_t_et": round(delta_t_et, 4),
+        "canopy_area": round(canopy_area, 2),
+        "tree_count": tree_count,
+        "svf_computed": round(svf_computed, 4),
+        "fractional_vegetation": round(frac_veg, 4),
     }
 
 

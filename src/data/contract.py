@@ -59,6 +59,25 @@ class GridData:
     albedo: float                       # Measured surface albedo (0.0–1.0)
     distance_to_water: float            # Distance to nearest water body (m)
 
+    # --- Formula 1: Temperature Reduction from Albedo ---
+    target_albedo: float = 0.7          # Target high-albedo surface (0.0–1.0)
+    cloud_fraction: float = 0.0         # Fractional cloud cover (0.0–1.0)
+
+    # --- Formula 2: Evapotranspiration Cooling Effect ---
+    mixing_layer_height: float = 1000.0 # Mixing layer height za (m)
+    exposure_timeframe: float = 3600.0  # Exposure time Δt (seconds)
+
+    # --- Formula 3: Canopy Cooling & Tree Count ---
+    target_temp_reduction: float = 2.0  # Desired ΔT_target (°C)
+    cooling_coefficient: float = 0.20   # β_green (°C per 1% canopy increase)
+    crown_radius: float = 5.0           # Average mature canopy radius (m)
+
+    # --- Formula 5: NDVI to Fractional Vegetation ---
+    nir_band: float = 0.5              # Near-infrared reflectance (0.0–1.0)
+    red_band: float = 0.1              # Red band reflectance (0.0–1.0)
+    ndvi_min: float = -0.2             # NDVI minimum for study area
+    ndvi_max: float = 0.8              # NDVI maximum for study area
+
     # Derived / optional
     degradation_factor: float = 0.5     # Material degradation (0.0=new, 1.0=old)
 
@@ -88,6 +107,22 @@ class GridResult:
     absorbed_radiation: float           # Absorbed shortwave radiation (W/m²)
     latent_heat_flux: float             # Latent heat flux / evapotranspiration (W/m²)
     hotspot: bool                       # Whether this grid is a heat hotspot
+
+    # Formula 1: Temperature Reduction from Albedo
+    delta_t_albedo: float = 0.0         # Surface temp reduction from albedo change (°C)
+
+    # Formula 2: Evapotranspiration Cooling Effect
+    delta_t_et: float = 0.0             # Air temp reduction from evapotranspiration (°C)
+
+    # Formula 3: Canopy Cooling & Tree Count
+    canopy_area: float = 0.0            # Required canopy area (m²)
+    tree_count: int = 0                 # Required number of trees
+
+    # Formula 4: Sky View Factor
+    svf_computed: float = 0.0           # SVF computed from building geometry
+
+    # Formula 5: NDVI to Fractional Vegetation
+    fractional_vegetation: float = 0.0  # P_v from NDVI
 
 
 @dataclass

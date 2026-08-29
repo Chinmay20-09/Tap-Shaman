@@ -81,6 +81,36 @@ DERIVED:
   degradation_factor float Material degradation (0.0 = new, 1.0 = old)
                            Default: 0.5 if not available
 
+FORMULA 1 — TEMPERATURE REDUCTION FROM ALBEDO:
+  target_albedo    float   Target high-albedo surface value (0.0 – 1.0)
+                           Default: 0.7 (typical cool roof/pavement)
+  cloud_fraction   float   Fractional cloud cover (0.0 – 1.0)
+                           Default: 0.0 (clear sky)
+
+FORMULA 2 — EVAPOTRANSPIRATION COOLING EFFECT:
+  mixing_layer_height float Mixing layer height za (meters)
+                           Default: 1000.0
+  exposure_timeframe float Exposure time Δt (seconds)
+                           Default: 3600.0 (1 hour)
+
+FORMULA 3 — CANOPY COOLING & TREE COUNT:
+  target_temp_reduction float Desired temperature reduction ΔT_target (°C)
+                           Default: 2.0
+  cooling_coefficient float  β_green: cooling per 1% canopy increase (°C)
+                           Default: 0.20 (range: 0.15 – 0.25)
+  crown_radius     float   Average mature canopy radius r_crown (meters)
+                           Default: 5.0
+
+FORMULA 5 — NDVI TO FRACTIONAL VEGETATION:
+  nir_band         float   Near-infrared reflectance (0.0 – 1.0)
+                           Default: 0.5
+  red_band         float   Red band reflectance (0.0 – 1.0)
+                           Default: 0.1
+  ndvi_min         float   NDVI minimum for the study area
+                           Default: -0.2
+  ndvi_max         float   NDVI maximum for the study area
+                           Default: 0.8
+
 ================================================================================
 WHAT THE PHYSICS ENGINE RETURNS: CityResult
 ================================================================================
@@ -102,6 +132,27 @@ Each GridResult contains:
   absorbed_radiation     float   Absorbed shortwave radiation (W/m²)
   latent_heat_flux       float   Latent heat flux / evapotranspiration (W/m²)
   hotspot                bool    Whether this grid is a heat hotspot
+
+  FORMULA 1 — Temperature Reduction from Albedo:
+  delta_t_albedo         float   Surface temp reduction from cool surfaces (°C)
+                                 Positive = cooling, negative = heating
+                                 Range: -10.0 to +10.0
+
+  FORMULA 2 — Evapotranspiration Cooling Effect:
+  delta_t_et             float   Air temp reduction from evapotranspiration (°C)
+                                 Range: 0.0 to 5.0
+
+  FORMULA 3 — Canopy Cooling & Tree Count:
+  canopy_area            float   Required canopy coverage area (m²)
+  tree_count             int     Required number of trees (ceiling)
+
+  FORMULA 4 — Sky View Factor:
+  svf_computed           float   Sky View Factor from building geometry (0.0 – 1.0)
+                                 1.0 = fully open sky, 0.0 = fully enclosed
+
+  FORMULA 5 — NDVI to Fractional Vegetation:
+  fractional_vegetation  float   Fractional vegetation cover P_v (0.0 – 1.0)
+                                 Derived from NDVI remote sensing bands
 
 ================================================================================
 HOW TO IMPLEMENT YOUR DATA PROVIDER
@@ -164,6 +215,17 @@ per grid cell:
   albedo                  DOUBLE      0.0–1.0
   distance_to_water       DOUBLE      Meters
   degradation_factor      DOUBLE      0.0–1.0, default 0.5
+  target_albedo           DOUBLE      0.0–1.0, default 0.7
+  cloud_fraction          DOUBLE      0.0–1.0, default 0.0
+  mixing_layer_height     DOUBLE      meters, default 1000.0
+  exposure_timeframe      DOUBLE      seconds, default 3600.0
+  target_temp_reduction   DOUBLE      °C, default 2.0
+  cooling_coefficient     DOUBLE      °C per 1% canopy, default 0.20
+  crown_radius            DOUBLE      meters, default 5.0
+  nir_band                DOUBLE      0.0–1.0, default 0.5
+  red_band                DOUBLE      0.0–1.0, default 0.1
+  ndvi_min                DOUBLE      default -0.2
+  ndvi_max                DOUBLE      default 0.8
 
 ================================================================================
 SUPPORTED CITIES (MOCK)
