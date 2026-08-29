@@ -1,0 +1,204 @@
+================================================================================
+                    TAP-SHAMAN API CONTRACT — DATABASE TEAM
+================================================================================
+
+This document describes the data contract between the database/backend team
+and the physics engine. The physics engine consumes CityData and produces
+CityResult. Your job is to supply CityData from whatever data source you
+choose (PostgreSQL, REST API, GEE, etc.).
+
+================================================================================
+ARCHITECTURE
+================================================================================
+
+  Database / API
+       ↓
+  DataProvider (your implementation)
+       ↓
+  CityData  ← you provide this
+       ↓
+  PhysicsEngine (consumes CityData)
+       ↓
+  CityState (internal physics state)
+       ↓
+  Physics Equations (albedo, evapotranspiration, etc.)
+       ↓
+  CityResult  ← physics engine returns this
+       ↓
+  Frontend / Dashboard
+
+================================================================================
+WHAT YOU MUST SUPPLY: CityData
+================================================================================
+
+A CityData object contains:
+  - city: str              (e.g. "Mumbai", "Thane")
+  - grids: list[GridData]  (list of grid cells for the city)
+
+Each GridData contains the following fields:
+
+IDENTITY:
+  grid_id          str     Unique grid identifier (e.g. "MUM-001")
+  latitude         float   WGS84 latitude
+  longitude        float   WGS84 longitude
+  area_m2          float   Grid cell area in square meters
+
+LAND SURFACE TEMPERATURE:
+  lst_k            float   Land Surface Temperature in Kelvin
+
+RADIATION:
+  solar_radiation  float   Incoming solar radiation (W/m²)
+  net_radiation    float   Net radiation (W/m²)
+  ground_heat_flux float   Ground heat flux (W/m²)
+
+ATMOSPHERIC:
+  humidity         float   Relative humidity (0.0 – 1.0)
+  air_temperature_k float  Air temperature in Kelvin
+  wind_speed       float   Wind speed (m/s)
+  wind_direction   float   Wind direction in degrees (0–360)
+  vpd              float   Vapor pressure deficit (kPa)
+  delta            float   Slope of saturation vapor pressure curve (kPa/K)
+  aerodynamic_resistance float  Aerodynamic resistance (s/m)
+
+VEGETATION:
+  ndvi             float   Normalized Difference Vegetation Index (-1.0 – 1.0)
+  lai              float   Leaf Area Index
+  tree_cover       float   Tree cover fraction (0.0 – 1.0)
+
+URBAN MORPHOLOGY:
+  building_density float   Building density (0.0 – 1.0)
+  road_density     float   Road density (0.0 – 1.0)
+  population_density float People per km²
+  elevation        float   Elevation in meters
+  slope            float   Slope in degrees
+  sky_view_factor  float   Sky View Factor (0.0 – 1.0)
+
+SURFACE:
+  albedo           float   Measured surface albedo (0.0 – 1.0)
+  distance_to_water float  Distance to nearest water body (meters)
+
+DERIVED:
+  degradation_factor float Material degradation (0.0 = new, 1.0 = old)
+                           Default: 0.5 if not available
+
+================================================================================
+WHAT THE PHYSICS ENGINE RETURNS: CityResult
+================================================================================
+
+A CityResult object contains:
+  city                         str     City name
+  grids                        list[GridResult]  Per-grid results
+  average_heat_score           float   City-wide average (0.0 – 1.0)
+  average_surface_temperature_k float  City-wide average surface temp (K)
+  hotspot_count                int     Number of hotspot grids
+
+Each GridResult contains:
+  grid_id                str     Grid identifier
+  latitude               float   Latitude
+  longitude              float   Longitude
+  heat_score             float   Heat risk score (0.0 – 1.0)
+  surface_temperature_k  float   Surface temperature (K)
+  albedo                 float   Effective albedo after physics (0.0 – 1.0)
+  absorbed_radiation     float   Absorbed shortwave radiation (W/m²)
+  latent_heat_flux       float   Latent heat flux / evapotranspiration (W/m²)
+  hotspot                bool    Whether this grid is a heat hotspot
+
+================================================================================
+HOW TO IMPLEMENT YOUR DATA PROVIDER
+================================================================================
+
+You need to implement one class:
+
+    from src.data.provider import DataProvider
+    from src.data.contract import CityData, GridData
+
+    class BackendAPIProvider(DataProvider):
+        def get_city_data(self, city: str) -> CityData:
+            # 1. Query your database / API for the city's grid data
+            # 2. Convert each row into a GridData object
+            # 3. Return CityData(city=city, grids=[...])
+
+Then swap it into the engine:
+
+    from src.physics_engine import PhysicsEngine
+
+    engine = PhysicsEngine(BackendAPIProvider())
+    result = engine.analyze_city("Mumbai")
+
+That's it. PhysicsEngine does not care where data comes from.
+
+================================================================================
+REQUIRED DATABASE TABLES / API ENDPOINTS
+================================================================================
+
+You need at minimum a "grids" table or endpoint that provides these columns
+per grid cell:
+
+  Column                  Type        Notes
+  ─────────────────────── ──────────  ──────────────────────────────────────
+  grid_id                 VARCHAR     Primary key, unique per city
+  city                    VARCHAR     City name
+  latitude                DOUBLE      WGS84
+  longitude               DOUBLE      WGS84
+  area_m2                 DOUBLE      Grid area in m²
+  lst_k                   DOUBLE      Land Surface Temperature (K)
+  solar_radiation         DOUBLE      W/m²
+  net_radiation           DOUBLE      W/m²
+  ground_heat_flux        DOUBLE      W/m²
+  humidity                DOUBLE      0.0–1.0
+  air_temperature_k       DOUBLE      Kelvin
+  wind_speed              DOUBLE      m/s
+  wind_direction          DOUBLE      Degrees 0–360
+  vpd                     DOUBLE      kPa
+  delta                   DOUBLE      kPa/K
+  aerodynamic_resistance  DOUBLE      s/m
+  ndvi                    DOUBLE      -1.0–1.0
+  lai                     DOUBLE      Leaf Area Index
+  tree_cover              DOUBLE      0.0–1.0
+  building_density        DOUBLE      0.0–1.0
+  road_density            DOUBLE      0.0–1.0
+  population_density      DOUBLE      People per km²
+  elevation               DOUBLE      Meters
+  slope                   DOUBLE      Degrees
+  sky_view_factor         DOUBLE      0.0–1.0
+  albedo                  DOUBLE      0.0–1.0
+  distance_to_water       DOUBLE      Meters
+  degradation_factor      DOUBLE      0.0–1.0, default 0.5
+
+================================================================================
+SUPPORTED CITIES (MOCK)
+================================================================================
+
+Currently the MockProvider supports:
+  - Mumbai (5 grids: dense concrete, urban park, green roof, slum, business district)
+  - Thane  (5 grids: Wagle Estate,Upvan periphery,  Thane West,  Ghodbunder, Naupada)
+
+Your database should cover at least these two cities initially.
+
+================================================================================
+VALIDATION RULES
+================================================================================
+
+The physics engine expects these value ranges:
+  - sky_view_factor:  0.0 – 1.0
+  - ndvi:            -1.0 – 1.0
+  - lai:             ≥ 0.0
+  - lst_k:           250 – 350 K (realistic surface temperatures)
+  - solar_radiation: > 0
+  - vpd:             ≥ 0
+  - delta:           ≥ 0
+  - aerodynamic_resistance: > 0
+  - degradation_factor: 0.0 – 1.0 (clipped internally if out of range)
+
+================================================================================
+FILE REFERENCE
+================================================================================
+
+  src/data/contract.py     — GridData, CityData, GridResult, CityResult
+  src/data/provider.py     — DataProvider ABC (implement this)
+  src/data/mock_provider.py — Example implementation with synthetic data
+  src/physics_engine.py    — PhysicsEngine (consumes your data)
+  src/physics/state.py     — CityState (internal physics state)
+  src/physics/registry.py  — Equation registry (auto-discovers equations)
+
+================================================================================
