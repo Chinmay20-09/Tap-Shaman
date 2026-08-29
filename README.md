@@ -60,6 +60,10 @@ make test
 ├── data/
 │   └── processed/               # Trained ML models (rf_model.joblib)
 ├── notebooks/                   # Jupyter analysis notebooks
+├── diagrams/                    # Architecture & formula flow diagrams
+│   ├── system_overview.svg      #   Full system architecture
+│   ├── formula_pipeline.svg     #   Equation data flow
+│   └── data_contract.svg        #   Input/output field reference
 ├── api-contract.txt             # Data contract for database team
 ├── FRONTEND_API.md              # API docs for frontend team
 ├── requirements.txt
@@ -262,6 +266,12 @@ $$P_v = \left( \frac{\text{NDVI} - \text{NDVI}_{\min}}{\text{NDVI}_{\max} - \tex
 | `fractional_vegetation` | F5 | float | Vegetation cover P_v (0–1) |
 
 ---
+
+## Architecture
+
+![System Overview](diagrams/system_overview.svg)
+![Formula Pipeline](diagrams/formula_pipeline.svg)
+![Data Contract](diagrams/data_contract.svg)
 
 ## Physics / Data Contract
 

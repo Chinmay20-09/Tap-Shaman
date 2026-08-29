@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8f9fa"/>
+      <stop offset="100%" style="stop-color:#e9ecef"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#667eea"/>
+      <stop offset="100%" style="stop-color:#764ba2"/>
+    </linearGradient>
+    <filter id="s" x="-3%" y="-3%" width="106%" height="106%">
+      <feDropShadow dx="1" dy="1" stdDeviation="2" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="680" fill="url(#bg3)" rx="12"/>
+
+  <!-- Title -->
+  <rect x="20" y="12" width="920" height="40" fill="url(#hdr)" rx="8"/>
+  <text x="480" y="38" text-anchor="middle" fill="white" font-size="16" font-weight="bold">Data Contract — Input Fields &amp; Output Fields by Formula</text>
+
+  <!-- ==================== INPUTS COLUMN ==================== -->
+  <rect x="30" y="65" width="440" height="600" fill="white" stroke="#dee2e6" stroke-width="1.5" rx="10" filter="url(#s)"/>
+  <rect x="30" y="65" width="440" height="30" fill="#007bff" rx="10"/>
+  <rect x="30" y="85" width="440" height="10" fill="#007bff"/>
+  <text x="250" y="85" text-anchor="middle" fill="white" font-size="13" font-weight="bold">INPUT FIELDS (GridData)</text>
+
+  <!-- Core inputs -->
+  <rect x="45" y="108" width="410" height="115" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1" rx="6"/>
+  <text x="55" y="125" fill="#495057" font-size="11" font-weight="bold">Core (always required)</text>
+  <text x="55" y="143" fill="#333" font-size="9">grid_id, latitude, longitude, area_m2</text>
+  <text x="55" y="158" fill="#333" font-size="9">lst_k, solar_radiation, net_radiation, ground_heat_flux</text>
+  <text x="55" y="173" fill="#333" font-size="9">humidity, air_temperature_k, wind_speed, wind_direction</text>
+  <text x="55" y="188" fill="#333" font-size="9">vpd, delta, aerodynamic_resistance, ndvi, lai, tree_cover</text>
+  <text x="55" y="203" fill="#333" font-size="9">building_density, road_density, population_density</text>
+  <text x="55" y="218" fill="#333" font-size="9">elevation, slope, sky_view_factor, albedo, distance_to_water</text>
+
+  <!-- F1 inputs -->
+  <rect x="45" y="235" width="410" height="55" fill="#fff3cd" stroke="#ffc107" stroke-width="1" rx="6"/>
+  <text x="55" y="252" fill="#856404" font-size="11" font-weight="bold">Formula 1 — Albedo Cooling</text>
+  <text x="55" y="268" fill="#333" font-size="9">target_albedo (0.7) · cloud_fraction (0.0)</text>
+  <text x="55" y="282" fill="#666" font-size="8" font-style="italic">Also uses: solar_radiation, albedo (from Core)</text>
+
+  <!-- F2 inputs -->
+  <rect x="45" y="300" width="410" height="55" fill="#d4edda" stroke="#28a745" stroke-width="1" rx="6"/>
+  <text x="55" y="317" fill="#155724" font-size="11" font-weight="bold">Formula 2 — EV Cooling</text>
+  <text x="55" y="333" fill="#333" font-size="9">mixing_layer_height (1000) · exposure_timeframe (3600)</text>
+  <text x="55" y="347" fill="#666" font-size="8" font-style="italic">Also uses: latent_heat_flux (from Eq 2)</text>
+
+  <!-- F3 inputs -->
+  <rect x="45" y="365" width="410" height="55" fill="#e2d9f3" stroke="#667eea" stroke-width="1" rx="6"/>
+  <text x="55" y="382" fill="#4a3f8a" font-size="11" font-weight="bold">Formula 3 — Canopy &amp; Trees</text>
+  <text x="55" y="398" fill="#333" font-size="9">target_temp_reduction (2.0) · cooling_coefficient (0.20) · crown_radius (5.0)</text>
+  <text x="55" y="412" fill="#666" font-size="8" font-style="italic">Also uses: area_m2 (from Core)</text>
+
+  <!-- F4 inputs -->
+  <rect x="45" y="430" width="410" height="50" fill="#fff0f6" stroke="#e83e8c" stroke-width="1" rx="6"/>
+  <text x="55" y="447" fill="#a71d5c" font-size="11" font-weight="bold">Formula 4 — Sky View Factor</text>
+  <text x="55" y="463" fill="#333" font-size="9">building_elevation_angles · azimuthal_segments</text>
+  <text x="55" y="475" fill="#666" font-size="8" font-style="italic">Fallback: uses sky_view_factor (from Core)</text>
+
+  <!-- F5 inputs -->
+  <rect x="45" y="490" width="410" height="55" fill="#e0f2f1" stroke="#00695c" stroke-width="1" rx="6"/>
+  <text x="55" y="507" fill="#004d40" font-size="11" font-weight="bold">Formula 5 — NDVI → P_v</text>
+  <text x="55" y="523" fill="#333" font-size="9">nir_band (0.5) · red_band (0.1) · ndvi_min (-0.2) · ndvi_max (0.8)</text>
+  <text x="55" y="537" fill="#666" font-size="8" font-style="italic">Standalone — uses only these fields</text>
+
+  <!-- Default note -->
+  <rect x="45" y="558" width="410" height="45" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1" rx="6"/>
+  <text x="55" y="575" fill="#6c757d" font-size="10" font-weight="bold">💡 All formula-specific fields have defaults</text>
+  <text x="55" y="592" fill="#6c757d" font-size="9">Optional — engine runs with defaults if not provided</text>
+
+  <!-- ==================== OUTPUTS COLUMN ==================== -->
+  <rect x="490" y="65" width="440" height="600" fill="white" stroke="#dee2e6" stroke-width="1.5" rx="10" filter="url(#s)"/>
+  <rect x="490" y="65" width="440" height="30" fill="#28a745" rx="10"/>
+  <rect x="490" y="85" width="440" height="10" fill="#28a745"/>
+  <text x="710" y="85" text-anchor="middle" fill="white" font-size="13" font-weight="bold">OUTPUT FIELDS (GridResult)</text>
+
+  <!-- Core outputs -->
+  <rect x="505" y="108" width="410" height="95" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1" rx="6"/>
+  <text x="515" y="125" fill="#495057" font-size="11" font-weight="bold">Core Outputs</text>
+  <text x="515" y="143" fill="#333" font-size="9">heat_score (0–1) · surface_temperature_k (K)</text>
+  <text x="515" y="158" fill="#333" font-size="9">albedo (0.05–0.85) · absorbed_radiation (W/m²)</text>
+  <text x="515" y="173" fill="#333" font-size="9">latent_heat_flux (W/m²) · hotspot (bool)</text>
+  <text x="515" y="190" fill="#666" font-size="8" font-style="italic">From: Eq 1 (Surface Albedo) + Eq 2 (Evapotranspiration)</text>
+
+  <!-- F1 output -->
+  <rect x="505" y="215" width="410" height="55" fill="#fff3cd" stroke="#ffc107" stroke-width="1" rx="6"/>
+  <text x="515" y="232" fill="#856404" font-size="11" font-weight="bold">F1 — Temperature Reduction from Albedo</text>
+  <text x="515" y="248" fill="#333" font-size="9">delta_t_albedo (°C) — clamped [-10, 10]</text>
+  <text x="515" y="262" fill="#666" font-size="8">Positive = cooling from cool roof/pavement</text>
+
+  <!-- F2 output -->
+  <rect x="505" y="280" width="410" height="55" fill="#d4edda" stroke="#28a745" stroke-width="1" rx="6"/>
+  <text x="515" y="297" fill="#155724" font-size="11" font-weight="bold">F2 — Evapotranspiration Cooling</text>
+  <text x="515" y="313" fill="#333" font-size="9">delta_t_et (°C) — clamped [0, 5]</text>
+  <text x="515" y="327" fill="#666" font-size="8">Air temperature reduction from latent heat</text>
+
+  <!-- F3 output -->
+  <rect x="505" y="345" width="410" height="55" fill="#e2d9f3" stroke="#667eea" stroke-width="1" rx="6"/>
+  <text x="515" y="362" fill="#4a3f8a" font-size="11" font-weight="bold">F3 — Canopy Cooling &amp; Tree Count</text>
+  <text x="515" y="378" fill="#333" font-size="9">canopy_area (m²) · tree_count (int, ceiling)</text>
+  <text x="515" y="392" fill="#666" font-size="8">Trees needed for target temperature reduction</text>
+
+  <!-- F4 output -->
+  <rect x="505" y="410" width="410" height="55" fill="#fff0f6" stroke="#e83e8c" stroke-width="1" rx="6"/>
+  <text x="515" y="427" fill="#a71d5c" font-size="11" font-weight="bold">F4 — Sky View Factor</text>
+  <text x="515" y="443" fill="#333" font-size="9">svf_computed (0–1)</text>
+  <text x="515" y="457" fill="#666" font-size="8">1.0 = fully open sky, 0.0 = fully enclosed</text>
+
+  <!-- F5 output -->
+  <rect x="505" y="475" width="410" height="55" fill="#e0f2f1" stroke="#00695c" stroke-width="1" rx="6"/>
+  <text x="515" y="492" fill="#004d40" font-size="11" font-weight="bold">F5 — NDVI → Fractional Vegetation</text>
+  <text x="515" y="508" fill="#333" font-size="9">fractional_vegetation (P_v, 0–1)</text>
+  <text x="515" y="522" fill="#666" font-size="8">Vegetation cover from remote sensing bands</text>
+
+  <!-- Summary -->
+  <rect x="505" y="545" width="410" height="55" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1" rx="6"/>
+  <text x="515" y="562" fill="#495057" font-size="11" font-weight="bold">Total: 6 Core + 6 Mitigation = 12 Output Fields</text>
+  <text x="515" y="578" fill="#6c757d" font-size="9">All returned in GridResult via REST API</text>
+  <text x="515" y="592" fill="#6c757d" font-size="9">CityResult aggregates: avg heat_score, avg temp, hotspot_count</text>
+
+  <!-- Connecting arrows -->
+  <defs>
+    <marker id="a2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#6c757d"/>
+    </marker>
+  </defs>
+  <line x1="470" y1="350" x2="495" y2="350" stroke="#6c757d" stroke-width="1.5" marker-end="url(#a2)"/>
+  <text x="482" y="342" text-anchor="middle" fill="#6c757d" font-size="9" font-weight="bold">→</text>
+</svg>

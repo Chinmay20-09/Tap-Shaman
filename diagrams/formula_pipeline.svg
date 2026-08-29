@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8f9fa"/>
+      <stop offset="100%" style="stop-color:#e9ecef"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#667eea"/>
+      <stop offset="100%" style="stop-color:#764ba2"/>
+    </linearGradient>
+    <linearGradient id="baselineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea"/>
+      <stop offset="100%" style="stop-color:#5a67d8"/>
+    </linearGradient>
+    <linearGradient id="mitigateGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#28a745"/>
+      <stop offset="100%" style="stop-color:#20913a"/>
+    </linearGradient>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="1" dy="2" stdDeviation="3" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6c757d"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#28a745"/>
+    </marker>
+    <marker id="arrBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#667eea"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="700" fill="url(#bg2)" rx="12"/>
+
+  <!-- Title -->
+  <rect x="20" y="12" width="960" height="44" fill="url(#titleGrad)" rx="8"/>
+  <text x="500" y="40" text-anchor="middle" fill="white" font-size="17" font-weight="bold">Physics Engine — Formula Pipeline &amp; Data Flow</text>
+
+  <!-- ==================== INPUT DATA ==================== -->
+  <rect x="30" y="75" width="940" height="80" fill="white" stroke="#dee2e6" stroke-width="1.5" rx="10" filter="url(#sh)"/>
+  <text x="500" y="95" text-anchor="middle" fill="#495057" font-size="12" font-weight="bold">INPUT DATA (from DataProvider)</text>
+
+  <!-- Input boxes -->
+  <rect x="50" y="105" width="110" height="38" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5" rx="6"/>
+  <text x="105" y="120" text-anchor="middle" fill="#0d47a1" font-size="10" font-weight="bold">Radiation</text>
+  <text x="105" y="134" text-anchor="middle" fill="#0d47a1" font-size="8">S, Rn, G</text>
+
+  <rect x="175" y="105" width="110" height="38" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.5" rx="6"/>
+  <text x="230" y="120" text-anchor="middle" fill="#1b5e20" font-size="10" font-weight="bold">Vegetation</text>
+  <text x="230" y="134" text-anchor="middle" fill="#1b5e20" font-size="8">LAI, NDVI, NIR, Red</text>
+
+  <rect x="300" y="105" width="110" height="38" fill="#fff3e0" stroke="#f57c00" stroke-width="1.5" rx="6"/>
+  <text x="355" y="120" text-anchor="middle" fill="#e65100" font-size="10" font-weight="bold">Surface</text>
+  <text x="355" y="134" text-anchor="middle" fill="#e65100" font-size="8">albedo, degradation</text>
+
+  <rect x="425" y="105" width="110" height="38" fill="#fce4ec" stroke="#c62828" stroke-width="1.5" rx="6"/>
+  <text x="480" y="120" text-anchor="middle" fill="#b71c1c" font-size="10" font-weight="bold">Atmospheric</text>
+  <text x="480" y="134" text-anchor="middle" fill="#b71c1c" font-size="8">VPD, humidity, Δ</text>
+
+  <rect x="550" y="105" width="110" height="38" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="1.5" rx="6"/>
+  <text x="605" y="120" text-anchor="middle" fill="#4a148c" font-size="10" font-weight="bold">Morphology</text>
+  <text x="605" y="134" text-anchor="middle" fill="#4a148c" font-size="8">SVF, buildings, area</text>
+
+  <rect x="675" y="105" width="130" height="38" fill="#e0f2f1" stroke="#00695c" stroke-width="1.5" rx="6"/>
+  <text x="740" y="120" text-anchor="middle" fill="#004d40" font-size="10" font-weight="bold">Mitigation Targets</text>
+  <text x="740" y="134" text-anchor="middle" fill="#004d40" font-size="8">α₂, fc, za, Δt, ΔT, r</text>
+
+  <rect x="820" y="105" width="130" height="38" fill="#efebe9" stroke="#5d4037" stroke-width="1.5" rx="6"/>
+  <text x="885" y="120" text-anchor="middle" fill="#3e2723" font-size="10" font-weight="bold">Grid Identity</text>
+  <text x="885" y="134" text-anchor="middle" fill="#3e2723" font-size="8">lat, lon, area, lst</text>
+
+  <!-- ==================== BASELINE EQUATIONS ==================== -->
+  <text x="50" y="185" fill="#667eea" font-size="13" font-weight="bold">BASELINE EQUATIONS</text>
+
+  <!-- Eq 1: Surface Albedo -->
+  <rect x="50" y="200" width="420" height="100" fill="white" stroke="#667eea" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="50" y="200" width="420" height="30" fill="url(#baselineGrad)" rx="10"/>
+  <rect x="50" y="220" width="420" height="10" fill="url(#baselineGrad)"/>
+  <circle cx="75" cy="215" r="11" fill="white"/>
+  <text x="75" y="219" text-anchor="middle" fill="#667eea" font-size="12" font-weight="bold">1</text>
+  <text x="260" y="220" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Surface Albedo</text>
+
+  <text x="70" y="248" fill="#333" font-size="10">α_eff = α_material × e^(-0.8 × (1 - SVF))</text>
+  <text x="70" y="266" fill="#666" font-size="9">Inputs: solar_radiation, degradation_factor, svf</text>
+  <text x="70" y="282" fill="#28a745" font-size="9" font-weight="bold">Outputs: effective_albedo, absorbed_shortwave</text>
+
+  <!-- Eq 2: Evapotranspiration -->
+  <rect x="530" y="200" width="420" height="100" fill="white" stroke="#667eea" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="530" y="200" width="420" height="30" fill="url(#baselineGrad)" rx="10"/>
+  <rect x="530" y="220" width="420" height="10" fill="url(#baselineGrad)"/>
+  <circle cx="555" cy="215" r="11" fill="white"/>
+  <text x="555" y="219" text-anchor="middle" fill="#667eea" font-size="12" font-weight="bold">2</text>
+  <text x="740" y="220" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Evapotranspiration (Penman-Monteith)</text>
+
+  <text x="550" y="248" fill="#333" font-size="10">LE = [Δ(Rn-G) + ρ·Cp·VPD/ra] / [Δ + γ(1 + rs/ra)]</text>
+  <text x="550" y="266" fill="#666" font-size="9">Inputs: lai, delta, net_radiation, vpd, ra, lst_k</text>
+  <text x="550" y="282" fill="#28a745" font-size="9" font-weight="bold">Outputs: latent_heat_flux, surface_resistance</text>
+
+  <!-- ==================== MITIGATION EQUATIONS ==================== -->
+  <text x="50" y="330" fill="#28a745" font-size="13" font-weight="bold">MITIGATION RECOMMENDATIONS</text>
+
+  <!-- Eq 3: Albedo Cooling -->
+  <rect x="50" y="345" width="280" height="110" fill="white" stroke="#28a745" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="50" y="345" width="280" height="28" fill="url(#mitigateGrad)" rx="10"/>
+  <rect x="50" y="363" width="280" height="10" fill="url(#mitigateGrad)"/>
+  <circle cx="75" cy="359" r="11" fill="white"/>
+  <text x="75" y="363" text-anchor="middle" fill="#28a745" font-size="12" font-weight="bold">3</text>
+  <text x="190" y="364" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Temperature Reduction from Albedo</text>
+
+  <text x="65" y="390" fill="#333" font-size="9">ΔT = S × (α₂ - α₁) × (1-fc) / hc</text>
+  <text x="65" y="406" fill="#666" font-size="8">Inputs: S, albedo, target_albedo, cloud_fraction</text>
+  <text x="65" y="422" fill="#28a745" font-size="8" font-weight="bold">Output: delta_t_albedo (°C)</text>
+  <text x="65" y="438" fill="#999" font-size="8">Uses Eq 1 output (effective_albedo)</text>
+
+  <!-- Eq 4: EV Cooling -->
+  <rect x="360" y="345" width="280" height="110" fill="white" stroke="#28a745" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="360" y="345" width="280" height="28" fill="url(#mitigateGrad)" rx="10"/>
+  <rect x="360" y="363" width="280" height="10" fill="url(#mitigateGrad)"/>
+  <circle cx="385" cy="359" r="11" fill="white"/>
+  <text x="385" y="363" text-anchor="middle" fill="#28a745" font-size="12" font-weight="bold">4</text>
+  <text x="500" y="364" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Evapotranspiration Cooling</text>
+
+  <text x="375" y="390" fill="#333" font-size="9">ΔT = LE / (ρ·Cp·za) × Δt</text>
+  <text x="375" y="406" fill="#666" font-size="8">Inputs: latent_heat_flux, za, Δt</text>
+  <text x="375" y="422" fill="#28a745" font-size="8" font-weight="bold">Output: delta_t_et (°C)</text>
+  <text x="375" y="438" fill="#999" font-size="8">Uses Eq 2 output (latent_heat_flux)</text>
+
+  <!-- Eq 5: Canopy & Trees -->
+  <rect x="670" y="345" width="280" height="110" fill="white" stroke="#28a745" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="670" y="345" width="280" height="28" fill="url(#mitigateGrad)" rx="10"/>
+  <rect x="670" y="363" width="280" height="10" fill="url(#mitigateGrad)"/>
+  <circle cx="695" cy="359" r="11" fill="white"/>
+  <text x="695" y="363" text-anchor="middle" fill="#28a745" font-size="12" font-weight="bold">5</text>
+  <text x="810" y="364" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Canopy Cooling &amp; Tree Count</text>
+
+  <text x="685" y="390" fill="#333" font-size="9">N = ⌈A×(ΔT/β) / (π×r²)⌉</text>
+  <text x="685" y="406" fill="#666" font-size="8">Inputs: area_m2, ΔT_target, β_green, r_crown</text>
+  <text x="685" y="422" fill="#28a745" font-size="8" font-weight="bold">Outputs: canopy_area, tree_count</text>
+  <text x="685" y="438" fill="#999" font-size="8">Independent — uses raw inputs only</text>
+
+  <!-- Eq 6: Sky View Factor -->
+  <rect x="50" y="480" width="280" height="110" fill="white" stroke="#28a745" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="50" y="480" width="280" height="28" fill="url(#mitigateGrad)" rx="10"/>
+  <rect x="50" y="498" width="280" height="10" fill="url(#mitigateGrad)"/>
+  <circle cx="75" cy="494" r="11" fill="white"/>
+  <text x="75" y="498" text-anchor="middle" fill="#28a745" font-size="12" font-weight="bold">6</text>
+  <text x="190" y="499" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Sky View Factor</text>
+
+  <text x="65" y="525" fill="#333" font-size="9">SVF = 1 - Σ sin²(θᵢ) × Δφᵢ / 2π</text>
+  <text x="65" y="541" fill="#666" font-size="8">Inputs: building_elevation_angles, azimuthal_segments</text>
+  <text x="65" y="557" fill="#28a745" font-size="8" font-weight="bold">Output: svf_computed (0–1)</text>
+  <text x="65" y="573" fill="#999" font-size="8">Fallback: uses input svf if no geometry</text>
+
+  <!-- Eq 7: NDVI -->
+  <rect x="360" y="480" width="280" height="110" fill="white" stroke="#28a745" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="360" y="480" width="280" height="28" fill="url(#mitigateGrad)" rx="10"/>
+  <rect x="360" y="498" width="280" height="10" fill="url(#mitigateGrad)"/>
+  <circle cx="385" cy="494" r="11" fill="white"/>
+  <text x="385" y="498" text-anchor="middle" fill="#28a745" font-size="12" font-weight="bold">7</text>
+  <text x="500" y="499" text-anchor="middle" fill="white" font-size="12" font-weight="bold">NDVI → Fractional Vegetation</text>
+
+  <text x="375" y="525" fill="#333" font-size="9">Pv = ((NDVI - NDVI_min) / range)²</text>
+  <text x="375" y="541" fill="#666" font-size="8">Inputs: nir_band, red_band, ndvi_min, ndvi_max</text>
+  <text x="375" y="557" fill="#28a745" font-size="8" font-weight="bold">Output: fractional_vegetation (0–1)</text>
+  <text x="375" y="573" fill="#999" font-size="8">NDVI = (NIR - Red) / (NIR + Red)</text>
+
+  <!-- Dependency arrows (dashed) -->
+  <!-- Eq1 → Eq3 (albedo feeds into temperature reduction) -->
+  <path d="M 260 300 L 260 315 Q 260 325 250 325 L 190 325 Q 180 325 180 340 L 180 345" stroke="#667eea" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#arrBlue)"/>
+  <text x="195" y="320" fill="#667eea" font-size="8" font-style="italic">feeds α</text>
+
+  <!-- Eq2 → Eq4 (latent heat feeds into EV cooling) -->
+  <path d="M 740 300 L 740 315 Q 740 325 500 325 L 500 345" stroke="#667eea" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#arrBlue)"/>
+  <text x="620" y="320" fill="#667eea" font-size="8" font-style="italic">feeds LE</text>
+
+  <!-- ==================== OUTPUT ==================== -->
+  <rect x="670" y="480" width="280" height="110" fill="white" stroke="#007bff" stroke-width="2" rx="10" filter="url(#sh)"/>
+  <rect x="670" y="480" width="280" height="28" fill="#007bff" rx="10"/>
+  <rect x="670" y="498" width="280" height="10" fill="#007bff"/>
+  <text x="810" y="499" text-anchor="middle" fill="white" font-size="12" font-weight="bold">GridResult (12 fields)</text>
+
+  <text x="685" y="522" fill="#333" font-size="9">Core: heat_score, surface_temp_k, albedo,</text>
+  <text x="693" y="536" fill="#333" font-size="9">absorbed_radiation, latent_heat_flux, hotspot</text>
+  <text x="685" y="556" fill="#28a745" font-size="9" font-weight="bold">Mitigation: delta_t_albedo, delta_t_et,</text>
+  <text x="693" y="570" fill="#28a745" font-size="9" font-weight="bold">canopy_area, tree_count, svf_computed,</text>
+  <text x="693" y="584" fill="#28a745" font-size="9" font-weight="bold">fractional_vegetation</text>
+
+  <!-- Legend -->
+  <rect x="30" y="620" width="940" height="65" fill="white" stroke="#dee2e6" stroke-width="1" rx="8"/>
+  <text x="50" y="640" fill="#495057" font-size="11" font-weight="bold">LEGEND</text>
+
+  <line x1="50" y1="655" x2="90" y2="655" stroke="#667eea" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="95" y="659" fill="#333" font-size="9">Data dependency (output feeds into another equation)</text>
+
+  <rect x="370" y="648" width="16" height="16" fill="#667eea" rx="3"/>
+  <text x="392" y="660" fill="#333" font-size="9">Baseline equation</text>
+
+  <rect x="520" y="648" width="16" height="16" fill="#28a745" rx="3"/>
+  <text x="542" y="660" fill="#333" font-size="9">Mitigation equation</text>
+
+  <rect x="680" y="648" width="16" height="16" fill="#007bff" rx="3"/>
+  <text x="702" y="660" fill="#333" font-size="9">Output contract</text>
+</svg>
