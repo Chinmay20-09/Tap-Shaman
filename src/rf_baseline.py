@@ -16,7 +16,7 @@ def train_baseline_model():
     print("🧠 Initializing AI Climate Doctor: ML Baseline...")
 
     # 1. Load the Data
-    data_path = DATA_DIR / "raw" / "mumbai_lst_features.csv"
+    data_path = DATA_DIR / "raw" / "california_lst_features.csv"
 
     if not data_path.exists():
         raise FileNotFoundError(

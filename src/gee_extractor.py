@@ -64,7 +64,7 @@ def extract_mumbai_data(project_id):
         collection=sampled_features,
         description='Mumbai_Heat_Data',
         folder='EarthEngineData', 
-        fileNamePrefix='mumbai_lst_features',
+        fileNamePrefix='california_lst_features',
         fileFormat='CSV'
     )
 
